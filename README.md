@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# M3TA Empire
 
-## Getting Started
+A lightweight Next.js landing page starter with Supabase auth and a live data demo.
 
-First, run the development server:
+## What’s included
+
+- Next.js 16 app router starter
+- Supabase browser client wiring
+- Passwordless magic-link authentication
+- Sample message feed demo using `m3ta_messages`
+- Server-side Supabase auth helper (`src/lib/supabaseServer.ts`)
+- Vercel deployment configuration (`vercel.json`)
+
+## Run locally
+
+Install dependencies and start the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app uses these public Supabase variables from `.env.local`:
 
-## Learn More
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-anon-key
+NEXT_PUBLIC_ADMIN_EMAILS=admin@example.com
+```
 
-To learn more about Next.js, take a look at the following resources:
+The `NEXT_PUBLIC_ADMIN_EMAILS` value controls admin-only access to `/dashboard`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+For local development, copy `.env.example` to `.env.local` and update the values with your Supabase project settings.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Supabase demo table
 
-## Deploy on Vercel
+Create a table named `m3ta_messages` in your Supabase project for the feed demo:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `id` — integer, primary key
+- `content` — text
+- `user_email` — text
+- `inserted_at` — timestamptz, default `now()`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+If the table is not present, auth will still work and the page will display a setup note.
+
+## Supabase schema file
+
+A ready-to-run SQL schema is included at `supabase/schema.sql`.
+Use it to create the `m3ta_messages` table and enable RLS for safe authenticated inserts.
+
+## Dashboard route
+
+Visit `/dashboard` after signing in to see a private Supabase dashboard with server-side admin access control.
+The route is guarded by `NEXT_PUBLIC_ADMIN_EMAILS` and redirects non-admin sign-ins back to `/`.
+
+## Deploy to Vercel
+
+1. Push this repository to GitHub.
+2. Create a new Vercel project and connect your GitHub repo.
+3. Add the environment variables in Vercel:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `NEXT_PUBLIC_ADMIN_EMAILS`
+4. Use the build command:
+
+```bash
+npm run build
+```
+
+Vercel will automatically detect this Next.js app and deploy it.
+
+## Activity chart and top contributors
+
+The dashboard includes a 7-day message activity chart plus a leaderboard of top message contributors.
+
+## Next steps
+
+- Customize the hero copy and visual brand
+- Add production Row Level Security policies for authenticated writes
+- Expand the `m3ta_messages` model for your project
